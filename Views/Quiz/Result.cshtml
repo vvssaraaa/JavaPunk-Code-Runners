@@ -6,7 +6,9 @@
     <div class="container main-box centered quiz-finished">
         <h2>Quiz complete!</h2>
 
-        <p>Your score: @ViewBag.Score</p>
+        <div class="score-container">
+            <p>Your score: @ViewBag.Score</p>
+        </div>
 
         <div class="question-actions">
             <a class="btn btn-secondary-custom"
@@ -15,6 +17,7 @@
                asp-route-userId="@ViewBag.UserId">
                 Back to modules
             </a>
+
             @if (ViewBag.Score >= 60)
             {
                 <form asp-controller="Quiz" asp-action="NextModule" method="post">
@@ -26,3 +29,20 @@
         </div>
     </div>
 </div>
+
+@if (ViewBag.Score >= 60)
+{
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        window.addEventListener("load", function () {
+            confetti({
+                particleCount: 400,
+                spread: 200,
+                startVelocity: 45,
+                origin: { y: 0.6 },
+                colors: ['#F7E40F', '#2A143D', '#47195D', '#6EBDEA', '#A995FF', '#D651D6']
+            });
+        });
+    </script>
+}
