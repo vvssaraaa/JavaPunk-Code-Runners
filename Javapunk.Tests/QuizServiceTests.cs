@@ -187,4 +187,42 @@ public class QuizServiceTests{
         Assert.Null(newQuestion);
         Assert.Empty(context.Questions);
     }
+
+    // Positive: exam mode draws questions from all the modules, not just one
+    [Fact]
+    public async Task CreateExam_QuestionsInSeveralModules_ReturnsQuestionsFromAllModules(){
+
+        await using var context = CreateContext();
+        var service = new QuizService(context, NullLogger<QuizService>.Instance);
+
+        context.Questions.AddRange(
+            new Questions{Question_text = "What is an int", Modules = new Modules {Module_name = "Module A"}},
+            new Questions{Question_text = "What is an array", Modules = new Modules {Module_name = "Module B"}});
+        await context.SaveChangesAsync();
+
+        var result = await service.CreateExamAsync(10);
+
+        Assert.Equal(2, result.Count);
+        Assert.Contains(result, q => q.Question_text == "What is an int");
+        Assert.Contains(result, q => q.Question_text == "What is an array");
+    }
+    
+    // Positive: exam mode returns only the requested number of questions, without duplicates
+    [Fact]
+    public async Task CreateExam_MoreQuestionsThanRequested_ReturnsOnlyRequestedCount(){
+
+        await using var context = CreateContext();
+        var service = new QuizService(context, NullLogger<QuizService>.Instance);
+
+        var module = new Modules {Module_name = "TestModule"};
+        for (int i = 1; i <= 5; i++){
+            context.Questions.Add(new Questions{Question_text = $"Question {i}", Modules = module});
+        }
+        await context.SaveChangesAsync();
+
+        var result = await service.CreateExamAsync(3);
+
+        Assert.Equal(3, result.Count);
+        Assert.Equal(3, result.Select(q => q.Id).Distinct().Count());
+    }
 }

@@ -69,7 +69,7 @@ namespace Javapunk.Models
                 return false;
             }
         }
-
+        // Marks a module as completed for user
         public async Task<bool> MarkModuleComplete(int userId, int moduleId)
         {
             try
@@ -96,7 +96,7 @@ namespace Javapunk.Models
                 return false;
             }
         }
-
+        //Gets the last completed modules for the user
         public async Task<Completed_modules?> GetLastCompleted(int userId)
         {
             try
